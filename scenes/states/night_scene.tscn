@@ -1,0 +1,116 @@
+[gd_scene load_steps=15 format=3 uid="uid://brasfhecm1ym1"]
+
+[ext_resource type="Script" uid="uid://qm4coay3msd0" path="res://scripts/managers/night_manager.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://d4ituv6vx6ejf" path="res://scenes/world/lighthouse.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://qpf5frhqedtc" path="res://scenes/player/player.tscn" id="3"]
+[ext_resource type="Script" uid="uid://d2gvj3ucohpsc" path="res://scripts/managers/threat_manager.gd" id="4"]
+[ext_resource type="Script" uid="uid://cgk1nqd3cwpyp" path="res://scripts/managers/anomaly_manager.gd" id="5"]
+[ext_resource type="Script" uid="uid://blpr6v5uoxmij" path="res://scripts/managers/maintenance_manager.gd" id="6"]
+[ext_resource type="Script" uid="uid://m51d07khct0c" path="res://scripts/managers/economy_manager.gd" id="7"]
+[ext_resource type="PackedScene" uid="uid://tncsv1sk7s3v" path="res://scenes/ui/hud.tscn" id="8"]
+[ext_resource type="Script" uid="uid://mx53bx7bdvwv" path="res://scripts/managers/tutorial_manager.gd" id="12"]
+[ext_resource type="Script" uid="uid://cg254ww02jeql" path="res://scripts/audio/audio_manager.gd" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tutorial_panel.tscn" id="15"]
+[ext_resource type="Script" uid="uid://dn5av4yx6fswe" path="res://scripts/camera/window_camera.gd" id="16"]
+[ext_resource type="Script" uid="uid://n470if714n0a" path="res://scripts/camera/scope_camera.gd" id="17"]
+
+[sub_resource type="Environment" id="3"]
+tonemap_mode = 3
+tonemap_exposure = 1.1
+tonemap_white = 6.0
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_min_cell_size = 0.5
+glow_enabled = true
+glow_levels/2 = 0.3
+glow_levels/3 = 0.5
+glow_levels/4 = 0.7
+glow_levels/5 = 0.4
+glow_levels/6 = 0.15
+fog_enabled = true
+fog_light_color = Color(1, 0.98, 0.9, 1)
+fog_sun_scatter = 0.35
+fog_density = 0.02
+fog_aerial_perspective = 0.6
+fog_sky_affect = 0.8
+fog_height_density = 0.02
+
+[node name="NightScene" type="Node3D"]
+script = ExtResource("1")
+
+[node name="World" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7144775, 3.1264992, -0.85622597)
+
+[node name="WindowViewport" type="SubViewport" parent="."]
+size = Vector2i(960, 540)
+render_target_update_mode = 3
+
+[node name="WindowCamera" type="Camera3D" parent="WindowViewport"]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 70, 140)
+fov = 60.0
+script = ExtResource("16")
+
+[node name="ScopeViewport" type="SubViewport" parent="."]
+size = Vector2i(960, 540)
+render_target_update_mode = 3
+
+[node name="ScopeCamera" type="Camera3D" parent="ScopeViewport"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 70, 90)
+fov = 25.0
+script = ExtResource("17")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.965926, -0.17101, 0.195509, 0, 0.75575, 0.654866, -0.258819, -0.631394, 0.730409, 0, 6, 0)
+light_color = Color(1, 1, 0.95, 1)
+light_energy = 2.0
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 66.76804, 0)
+
+[node name="ThreatManager" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="AnomalyManager" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="MaintenanceManager" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="EconomyManager" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("14")
+
+[node name="TutorialManager" type="Node" parent="."]
+script = ExtResource("12")
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("3")
+
+[node name="UIRoot" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" parent="UIRoot" instance=ExtResource("8")]
+
+[node name="TutorialPanel" parent="UIRoot" instance=ExtResource("15")]
+
+[node name="Overlay" type="Control" parent="UIRoot"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="AnomalySpawn1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -201.08997, 27.246872, -610.4628)
+
+[node name="AnomalySpawn2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 271.0066, 27.246872, -610.4628)
+
+[node name="AnomalySpawn3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.101303, 27.246872, -610.4628)

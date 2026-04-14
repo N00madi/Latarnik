@@ -1,0 +1,73 @@
+[gd_scene load_steps=4 format=3 uid="uid://d4ituv6vx6ejf"]
+
+[ext_resource type="Shader" uid="uid://cghsbbes7p2mx" path="res://shaders/water.gdshader" id="1"]
+[ext_resource type="Script" uid="uid://nfbq5f3g0wtx" path="res://scripts/world/sea.gd" id="2"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/water_color = Color(0.04, 0.14, 0.24, 1)
+shader_parameter/wave_amp = 1.0
+shader_parameter/swell_amp = 2.0
+shader_parameter/swell_freq = 2.0
+shader_parameter/swell_speed = 1.0
+shader_parameter/noise_amp = 0.35
+shader_parameter/noise_scale = 0.05
+shader_parameter/noise_speed = 0.8
+shader_parameter/noise_octaves = 2
+shader_parameter/noise_roughness = 10.0
+shader_parameter/specular_strength = 0.9
+shader_parameter/roughness_base = 0.18
+shader_parameter/fresnel_power = 3.0
+shader_parameter/fresnel_strength = 0.35
+
+[sub_resource type="PlaneMesh" id="2"]
+size = Vector2(200, 200)
+subdivide_width = 128
+subdivide_depth = 128
+
+[node name="Lighthouse" type="Node3D"]
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+transform = Transform3D(50, 0, 0, 0, 1, 0, 0, 0, 50, 0.05242288, -0.81866515, 0.048746288)
+material_override = SubResource("1")
+cast_shadow = 0
+visibility_range_end = 400.0
+mesh = SubResource("2")
+script = ExtResource("2")
+wave_amp = 1.0
+swell_amp = 2.0
+swell_freq = 2.0
+swell_speed = 1.0
+noise_octaves = 2
+noise_roughness = 10.0
+
+[node name="AnomalySpawns" type="Node3D" parent="."]
+
+[node name="anomalyspawn1" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -40)
+
+[node name="anomalyspawn2" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 2, -60)
+
+[node name="anomalyspawn3" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2, -60)
+
+# Legacy IDs mapped to the new anchors for compatibility with existing data.
+[node name="S1" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -40)
+
+[node name="S2" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 2, -60)
+
+[node name="S3" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2, -60)
+
+[node name="S4" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2, -70)
+
+[node name="S5" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, -70)
+
+[node name="INT" type="Node3D" parent="AnomalySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

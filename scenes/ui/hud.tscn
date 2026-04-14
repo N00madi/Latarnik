@@ -1,0 +1,301 @@
+[gd_scene load_steps=10 format=3 uid="uid://tncsv1sk7s3v"]
+
+[ext_resource type="Script" uid="uid://bxiurxwb3eghp" path="res://scripts/ui/hud.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bfrxv26ecgeb5" path="res://img/gameplay_bg.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://qy8c6bsn40go" path="res://img/luneta.png" id="5"]
+
+[sub_resource type="ViewportTexture" id="3"]
+viewport_path = NodePath("../../WindowViewport")
+
+[sub_resource type="Shader" id="1"]
+code = "shader_type canvas_item;
+uniform float radius : hint_range(0.1, 1.0) = 0.6;
+uniform float feather : hint_range(0.0, 0.5) = 0.05;
+uniform float vignette_alpha : hint_range(0.0, 1.0) = 1.0;
+uniform vec2 viewport_size = vec2(1920.0, 1080.0);
+void fragment() {
+	vec2 uv = UV * 2.0 - 1.0;
+	float aspect = viewport_size.x / viewport_size.y;
+	uv.x /= aspect; // correct to keep circle
+	float d = length(uv);
+	float mask = 1.0 - smoothstep(radius, radius - feather, d); // clear center, dark edges
+	COLOR = vec4(0.0, 0.0, 0.0, mask * vignette_alpha);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="2"]
+shader = SubResource("1")
+shader_parameter/radius = 0.6
+shader_parameter/feather = 0.05
+shader_parameter/vignette_alpha = 1.0
+shader_parameter/viewport_size = Vector2(1920, 1080)
+
+[sub_resource type="ViewportTexture" id="4"]
+viewport_path = NodePath("../../ScopeViewport")
+
+[sub_resource type="Shader" id="6"]
+code = "shader_type canvas_item;
+
+uniform float outline_px : hint_range(0.0, 8.0) = 0.0;
+uniform float outline_softness : hint_range(0.05, 1.5) = 0.35;
+uniform vec4 outline_color : source_color = vec4(1.0, 0.9, 0.3, 0.95);
+uniform float glow_px : hint_range(0.0, 20.0) = 0.0;
+uniform float glow_softness : hint_range(0.1, 3.0) = 1.2;
+uniform float glow_strength : hint_range(0.0, 2.0) = 1.0;
+uniform vec4 glow_color : source_color = vec4(1.0, 0.8, 0.3, 0.8);
+
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV);
+	float a = tex.a;
+
+	float outline_mask = 0.0;
+	if (outline_px > 0.001) {
+		vec2 d = TEXTURE_PIXEL_SIZE * outline_px;
+		float o = 0.0;
+		o = max(o, texture(TEXTURE, UV + vec2(d.x, 0.0)).a);
+		o = max(o, texture(TEXTURE, UV - vec2(d.x, 0.0)).a);
+		o = max(o, texture(TEXTURE, UV + vec2(0.0, d.y)).a);
+		o = max(o, texture(TEXTURE, UV - vec2(0.0, d.y)).a);
+		o = max(o, texture(TEXTURE, UV + d).a);
+		o = max(o, texture(TEXTURE, UV - d).a);
+		o = max(o, texture(TEXTURE, UV + vec2(d.x, -d.y)).a);
+		o = max(o, texture(TEXTURE, UV + vec2(-d.x, d.y)).a);
+		outline_mask = smoothstep(0.0, outline_softness, o) * step(a, 0.0);
+	}
+
+	float glow_mask = 0.0;
+	if (glow_px > 0.001) {
+		vec2 dg = TEXTURE_PIXEL_SIZE * glow_px;
+		float g = 0.0;
+		g = max(g, texture(TEXTURE, UV + vec2(dg.x, 0.0)).a);
+		g = max(g, texture(TEXTURE, UV - vec2(dg.x, 0.0)).a);
+		g = max(g, texture(TEXTURE, UV + vec2(0.0, dg.y)).a);
+		g = max(g, texture(TEXTURE, UV - vec2(0.0, dg.y)).a);
+		g = max(g, texture(TEXTURE, UV + dg).a);
+		g = max(g, texture(TEXTURE, UV - dg).a);
+		g = max(g, texture(TEXTURE, UV + vec2(dg.x, -dg.y)).a);
+		g = max(g, texture(TEXTURE, UV + vec2(-dg.x, dg.y)).a);
+		vec2 dg2 = dg * 1.5;
+		g = max(g, texture(TEXTURE, UV + vec2(dg2.x, 0.0)).a);
+		g = max(g, texture(TEXTURE, UV - vec2(dg2.x, 0.0)).a);
+		g = max(g, texture(TEXTURE, UV + vec2(0.0, dg2.y)).a);
+		g = max(g, texture(TEXTURE, UV - vec2(0.0, dg2.y)).a);
+		g = max(g, texture(TEXTURE, UV + dg2).a);
+		g = max(g, texture(TEXTURE, UV - dg2).a);
+		g = max(g, texture(TEXTURE, UV + vec2(dg2.x, -dg2.y)).a);
+		g = max(g, texture(TEXTURE, UV + vec2(-dg2.x, dg2.y)).a);
+		glow_mask = smoothstep(0.0, glow_softness, g) * step(a, 0.0);
+	}
+
+	vec3 color = tex.rgb;
+	color = mix(color, outline_color.rgb, outline_mask * outline_color.a);
+	color += glow_color.rgb * glow_mask * glow_strength * glow_color.a;
+
+	float alpha = max(a, outline_mask * outline_color.a);
+	alpha = max(alpha, glow_mask * glow_color.a);
+	COLOR = vec4(color, alpha);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="7"]
+shader = SubResource("6")
+shader_parameter/outline_px = 0.0
+shader_parameter/outline_softness = 0.35
+shader_parameter/outline_color = Color(1, 0.9, 0.3, 0.95)
+shader_parameter/glow_px = 0.0
+shader_parameter/glow_softness = 1.2
+shader_parameter/glow_strength = 1.0
+shader_parameter/glow_color = Color(1, 0.8, 0.3, 0.8)
+
+[node name="HUD" type="Control"]
+pause_mode = 2
+mouse_filter = 0
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+z_index = 50
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+unique_name_in_owner = true
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="WindowView" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.6
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("3")
+stretch_mode = 6
+
+[node name="ScopeOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 100
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="ScopeView" type="TextureRect" parent="ScopeOverlay"]
+unique_name_in_owner = true
+z_index = 101
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+texture = SubResource("4")
+stretch_mode = 5
+mouse_filter = 2
+material = SubResource("2")
+
+[node name="ScopeTextureButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+z_index = 60
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+focus_mode = 2
+texture_click_mask = true
+texture_normal = ExtResource("5")
+flip_h = true
+material = SubResource("7")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+z_index = 500
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 400.0
+offset_bottom = 400.0
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 1, 1)
+text = "Noc 1 — Standard"
+
+[node name="TimeLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Czas: 0s"
+
+[node name="ThreatLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Threat: 0 / 10"
+
+[node name="FuelLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Paliwo: 0 / 0"
+
+[node name="PowerLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zasilanie: ON"
+
+[node name="WeatherLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Warunki: -"
+
+[node name="RadioLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Radio: Zestrojone"
+
+[node name="FusesLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bezpieczniki: OK"
+
+[node name="SectorLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sektor: -"
+
+[node name="AnomalyLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Anomalia: -"
+
+[node name="PromptLabel" type="Label" parent="MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="MarginContainer/VBox"]
+layout_mode = 2
+
+[node name="ScopeButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Luneta"
+
+[node name="LogbookButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Logbook"
+
+[node name="ReportButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zgłoś"
+
+[node name="RefuelButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Paliwo +"
+
+[node name="FusesButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bezpieczniki"
+
+[node name="TuneButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Strojenie radia"
+
+[node name="PauseButton" type="Button" parent="MarginContainer/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pauza"
